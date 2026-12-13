@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoadCast — Next-day electricity forecast</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="bolt" aria-hidden="true">⚡</span>
+        <span>LoadCast</span>
+      </div>
+      <div class="badges">
+        <span class="badge">LSTM · PyTorch</span>
+        <span class="badge badge-ghost" id="model-badge">loading…</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Day-ahead forecast</p>
+        <h1>Next 24 hours of electricity demand</h1>
+        <p class="sub">
+          One week of hourly load goes in; 24 hourly values come out in a single
+          LSTM pass. No recursive rollout, no weather feed.
+        </p>
+      </div>
+      <div class="origin">
+        <span class="origin-label">Forecast origin</span>
+        <strong id="origin">—</strong>
+        <span class="origin-sub" id="source-note">—</span>
+      </div>
+    </section>
+
+    <div id="error" class="error hidden" role="alert"></div>
+
+    <section class="stats">
+      <article class="stat">
+        <span class="stat-label">Peak load</span>
+        <strong id="peak">—</strong>
+        <small id="peak-at">—</small>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Average load</span>
+        <strong id="average">—</strong>
+        <small>over the next 24 h</small>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Energy</span>
+        <strong id="energy">—</strong>
+        <small>total consumption</small>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Test MAPE</span>
+        <strong id="mape">—</strong>
+        <small>held-out period</small>
+      </article>
+    </section>
+
+    <section class="card chart-card">
+      <div class="card-head">
+        <div>
+          <h2>Load curve</h2>
+          <p class="card-sub">Observed load (last 3 days) and the 24 h forecast</p>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot dot-actual"></i>Observed</span>
+          <span><i class="dot dot-forecast"></i>Forecast</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart" aria-label="Observed and forecast load chart"></canvas>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>Hourly forecast</h2>
+          <span class="pill" id="unit-pill">MW</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Time</th><th class="num">Load</th><th class="bar-col"></th></tr>
+            </thead>
+            <tbody id="forecast-rows"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h2>Model quality</h2></div>
+        <p class="improvement" id="improvement">—</p>
+        <div class="table-wrap">
+          <table class="metrics">
+            <thead>
+              <tr><th>Model</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">R²</th></tr>
+            </thead>
+            <tbody id="metrics-rows"></tbody>
+          </table>
+        </div>
+        <p class="meta" id="meta">—</p>
+      </article>
+    </section>
+
+    <footer>
+      <span>Window 168 h → horizon 24 h · direct multi-step LSTM · baselines: seasonal naive</span>
+      <span class="footer-note">Mini-project demo — synthetic data by default.</span>
+    </footer>
+  </div>
+</body>
+</html>
